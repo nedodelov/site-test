@@ -104,8 +104,8 @@ SERVICES.forEach(([n,d,p])=>{
 });
 const {telegram:tg,email:em,discord:ds}=CONTACTS;
 const add=(text,href)=>{const e=document.createElement(href?"a":"span");e.className="btn alt";e.textContent=text;if(href){e.href=href;e.target="_blank";e.rel="noopener"}$("links").append(e)};
-add(tg?"Telegram: @"+tg:"Telegram:@nedodelov",tg&&"https://t.me/nedodelov"+tg);
-add(em?"Почта: "+em:"Почта: qqxhxw@bbho499.icu ",em&&"mailto:"+em);
+add(tg?"Telegram: @"+tg:"Telegram:",tg&&"https://t.me/"+tg);
+add(em?"Почта: "+em:"Почта: ",em&&"mailto:"+em);
 add(ds?"Discord: "+ds:"Discord: будет добавлен");
 </script>
 </body>
