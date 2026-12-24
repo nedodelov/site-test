@@ -67,7 +67,7 @@ a.card small{color:var(--mute)}
 <body>
 <main class="w">
 <section>
-<h1>Ваш кодер</h1>
+<h1>nedodelov</h1>
 <p class="sub">Пишу ботов, сайты и скрипты на заказ.</p>
 </section>
 <section>
