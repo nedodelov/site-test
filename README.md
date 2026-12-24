@@ -52,43 +52,34 @@ summary{cursor:pointer;font-weight:600}
 footer{color:var(--mute);padding-top:40px;padding-bottom:40px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+header,nav{display:none}
+main{text-align:center}
+h1{font-size:clamp(3rem,12vw,5.5rem);margin:0 auto}
+p.sub{margin-left:auto;margin-right:auto}
+#list{text-align:left;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+a.card{display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+a.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 12px 36px #6d4aff55}
+a.card strong{font:600 2rem Unbounded,sans-serif;color:var(--acc)}
+a.card small{color:var(--mute)}
+#links{justify-content:center}
 </style>
 </head>
 <body>
-<header><nav class="w"><a href="#services">Услуги и цены</a><a href="#steps">Как работаю</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a></nav></header>
 <main class="w">
 <section>
-<h1>Боты, сайты и код под вашу задачу</h1>
-<p class="sub">Опишите, что нужно. Я предложу решение, назову точную цену и срок до начала работы.</p>
-<div class="row"><a class="btn" href="#services">Рассчитать стоимость</a><a class="btn alt" href="#contacts">Написать мне</a></div>
+<h1>Ваш кодер</h1>
+<p class="sub">Пишу ботов, сайты и скрипты на заказ.</p>
 </section>
-
-<section id="services">
-<h2>Услуги и цены</h2>
-<p class="sub">Отметьте нужное, и внизу появится примерная сумма.</p>
+<section>
+<h2>Обо мне</h2>
+<p class="sub">Беру задачу, разбираюсь, что вам нужно, и превращаю это в рабочий проект. До начала работы обсуждаем функции, сроки и итоговую цену.</p>
+</section>
+<section>
+<h2>Прайс-лист</h2>
 <div id="list"></div>
-<div class="order">
-<div class="total" id="total">Выберите услугу</div>
-<textarea id="task" rows="3" aria-label="Описание задачи" placeholder="Коротко опишите задачу"></textarea>
-<div class="row"><button class="btn" id="send">Отправить в Telegram</button><button class="btn alt" id="copy">Скопировать заявку</button></div>
-<p id="msg" role="status"></p>
-</div>
 </section>
-
-<section id="steps">
-<h2>Как я работаю</h2>
-<ol><li><b>Обсуждаем задачу.</b> Вы пишете, я уточняю детали.</li><li><b>Согласуем цену и срок.</b> Фиксируем их до старта.</li><li><b>Делаю проект.</b> Показываю промежуточный результат.</li><li><b>Сдаю работу.</b> Помогаю запустить и объясняю, как пользоваться.</li></ol>
-</section>
-
-<section id="faq">
-<h2>Частые вопросы</h2>
-<details><summary>Сколько времени займёт проект?</summary><p>Зависит от объёма. Точный срок называю после обсуждения задачи.</p></details>
-<details><summary>Как проходит оплата?</summary><p>Условия и способ оплаты согласуем до начала работы.</p></details>
-<details><summary>Что, если у меня нет технического задания?</summary><p>Достаточно описать идею своими словами. Составим список функций вместе.</p></details>
-</section>
-
 <section id="contacts">
-<h2>Контакты</h2>
+<h2>Напишите, что нужно сделать</h2>
 <div class="row" id="links"></div>
 </section>
 </main>
@@ -96,7 +87,7 @@ footer{color:var(--mute);padding-top:40px;padding-bottom:40px}
 
 <script>
 // ВПИШИТЕ СВОИ КОНТАКТЫ (без @)
-const CONTACTS={telegram:"",email:"",discord:""};
+const CONTACTS={telegram:"nedodelov",email:" qqxhxw@bbho499.icu",discord:""};
 // УСЛУГИ: название, описание, цена в $
 const SERVICES=[
 ["Telegram-бот","Меню, заявки, уведомления",50],
@@ -106,21 +97,11 @@ const SERVICES=[
 ["Скрипт или парсер","Автоматизация рутины и сбор данных",30],
 ["Доработка и исправление багов","Ваш существующий код",20]];
 const $=id=>document.getElementById(id);
-SERVICES.forEach(([n,d,p],i)=>$("list").insertAdjacentHTML("beforeend",`<label class="s"><input type="checkbox" value="${i}"><div>${n}<small>${d}</small></div><b>от $${p}</b></label>`));
-const picked=()=>[...document.querySelectorAll("#list :checked")].map(c=>SERVICES[c.value]);
-const sum=()=>picked().reduce((a,s)=>a+s[2],0);
-$("list").onchange=()=>$("total").textContent=sum()?`Итого от $${sum()}`:"Выберите услугу";
-const order=()=>`Здравствуйте! Хочу заказать: ${picked().map(s=>s[0]).join(", ")||"нужна консультация"}.${sum()?` Ориентир: от $${sum()}.`:""}\n${$("task").value.trim()}`;
-async function copy(note){
-  const t=order();
-  try{await navigator.clipboard.writeText(t);$("msg").textContent=note}
-  catch(e){$("msg").textContent="Выделите и скопируйте текст:\n"+t}
-}
-$("copy").onclick=()=>copy("Заявка скопирована.");
-$("send").onclick=()=>{
-  if(!CONTACTS.telegram){$("msg").textContent="Telegram пока не указан. Скопируйте заявку и отправьте любым удобным способом.";return}
-  window.open(`https://t.me/${CONTACTS.telegram}?text=${encodeURIComponent(order())}`,"_blank","noopener");
-};
+SERVICES.forEach(([n,d,p])=>{
+  const t=CONTACTS.telegram;
+  const href=t?`https://t.me/${t}?text=${encodeURIComponent("Здравствуйте! Хочу заказать: "+n)}`:"#contacts";
+  $("list").insertAdjacentHTML("beforeend",`<a class="card" href="${href}"${t?' target="_blank" rel="noopener"':""}><span>${n}</span><strong>от $${p}</strong><small>${d}</small></a>`);
+});
 const {telegram:tg,email:em,discord:ds}=CONTACTS;
 const add=(text,href)=>{const e=document.createElement(href?"a":"span");e.className="btn alt";e.textContent=text;if(href){e.href=href;e.target="_blank";e.rel="noopener"}$("links").append(e)};
 add(tg?"Telegram: @"+tg:"Telegram: будет добавлен",tg&&"https://t.me/"+tg);
