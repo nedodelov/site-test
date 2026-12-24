@@ -173,7 +173,7 @@ add(ds?"Discord: "+ds:"Discord: будет добавлен");
 // ЗАПОЛНИТЕ СВОИМИ ДАННЫМИ: каждая запись в кавычках, через запятую
 const CONTENT={
   experience:["3 года стажа и работы.","Python: Senior","HTML: Senior","CSS: Junior"],
-  works:[],       // "Название проекта: что сделано, ссылка"
+  works:[@lsstarzbot],       // "Название проекта: что сделано, ссылка"
   reviews:["Arthur King\n+rep @nedodelov #бот\nВсе отлично\n23 июля"]
 };
 const EMPTY={experience:"Раздел заполняется.",works:"Примеры работ скоро появятся.",reviews:"Отзывов пока нет."};
