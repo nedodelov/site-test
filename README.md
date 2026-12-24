@@ -60,10 +60,10 @@ main{text-align:center}
 h1{font-size:clamp(3rem,12vw,5.5rem);margin:0 auto}
 p.sub{margin-left:auto;margin-right:auto}
 #list{text-align:left;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
-a.card{display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
-a.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 12px 36px #6d4aff55}
-a.card strong{font:600 2rem Unbounded,sans-serif;color:var(--acc)}
-a.card small{color:var(--mute)}
+.card{display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 12px 36px #6d4aff55}
+.card strong{font:600 2rem Unbounded,sans-serif;color:var(--acc)}
+.card small{color:var(--mute)}
 #links{justify-content:center}
 :root{--bg:#fff;--card:#f4f4f4;--text:#000;--mute:#555;--line:#ddd;--acc:#000;--on:#fff}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#111;--text:#fff;--mute:#aaa;--line:#333;--acc:#fff;--on:#000}}
@@ -72,7 +72,7 @@ body{background:var(--bg)}
 h1{background:none;color:var(--text)}
 .btn,.btn:hover{background:var(--text);color:var(--bg);border-color:var(--text);box-shadow:none}
 .btn.alt,.btn.alt:hover{background:var(--bg);color:var(--text)}
-a.card:hover{box-shadow:none}
+.card:hover{box-shadow:none}
 nav{gap:6px}
 nav a{padding:8px 16px;border:1px solid var(--line);border-radius:999px}
 nav a[aria-current]{background:var(--text);color:var(--bg);border-color:var(--text)}
@@ -96,6 +96,15 @@ h2{font-size:1.25rem}
 @media(prefers-reduced-motion:reduce){[data-page]{animation:none}}
 #reviews .item{max-width:360px;margin-left:auto;margin-right:auto;border-radius:18px 18px 18px 4px}
 #reviews .item::first-line{font-weight:600}
+#calc,#cond{text-align:left}#cond{margin:16px 0}
+#kinds .btn{padding:8px 16px}
+#kinds .btn[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+#calc label.s,#calc label.s:has(:checked){background:var(--card);box-shadow:none;padding:14px}
+#calc label.s:has(:checked){border-color:var(--text)}
+#calc input:checked{background:var(--text)}
+#calc input:checked::after{color:var(--bg)}
+button.card{font:inherit;cursor:pointer;text-align:left}
 </style>
 </head>
 <body>
@@ -109,6 +118,19 @@ h2{font-size:1.25rem}
 <section>
 <h2>Прайс-лист</h2>
 <div id="list"></div>
+</section>
+<section id="calc">
+<h2>Рассчитать примерную сумму</h2>
+<div class="row" id="kinds"></div>
+<p class="sub" id="cond"></p>
+<div id="opts"></div>
+<div class="order" aria-live="polite">
+<div class="total" id="total"></div>
+<div id="month"></div>
+<textarea id="task" rows="3" placeholder="Опишите задачу (необязательно)"></textarea>
+<button class="btn" id="send">Отправить заявку</button>
+<div id="msg"></div>
+</div>
 </section>
 </div>
 <div data-page="about">
@@ -159,11 +181,57 @@ const SERVICES=[
 ["Скрипт или парсер","Автоматизация рутины и сбор данных",30],
 ["Доработка и исправление багов","Ваш существующий код",20]];
 const $=id=>document.getElementById(id);
-SERVICES.forEach(([n,d,p])=>{
-  const t=CONTACTS.telegram;
-  const href=t?`https://t.me/${t}?text=${encodeURIComponent("Здравствуйте! Хочу заказать: "+n)}`:"#contacts";
-  $("list").insertAdjacentHTML("beforeend",`<a class="card" href="${href}"${t?' target="_blank" rel="noopener"':""}><span>${n}</span><strong>от $${p}</strong><small>${d}</small></a>`);
+// ОПЦИИ: название и цена в $
+const COMMON=[["Установка на хостинг",1],["Инструкция по использованию",1],["Дополнительный пакет правок",2],["Техподдержка на месяц",4,"month"],["Срочное выполнение",30,"rush"]];
+const BOT=0,DS=1,LAND=2,MULTI=3,SCR=4,FIX=5;
+const SITE=[["Уникальный дизайн",12],["Подключение домена и SSL",2],["Заявки с формы в Telegram",2],["Базовая SEO-настройка",5],["Подключение аналитики",2],["Анимации",5],["Админ-панель для редактирования контента",15]];
+const EXTRA=[
+[["Админ-панель",2],["База данных пользователей",3],["Рассылка по пользователям",2],["Приём платежей",7],["Реферальная система",5],["Проверка подписки на канал",1],["Несколько языков",3],["Подключение ИИ",7]],
+[["Тикеты с сохранением переписки",4],["Уровни и опыт участников",3],["Автомодерация (спам, ссылки, мат)",3],["Веб-панель управления",10]],
+SITE,SITE,
+[["Запуск по расписанию",2],["Выгрузка в Excel или Google Таблицы",2],["Уведомления в Telegram",2],["Окно с кнопками (GUI)",6]],
+[["Аудит кода с отчётом",5],["Оптимизация скорости",6]]];
+// УСЛОВИЯ для каждого раздела
+const SITE_C="Тексты и фото предоставляете вы. Домен и хостинг оплачиваются отдельно.";
+const COND=[
+"Бот создаётся на вашем аккаунте через BotFather. Комиссии платёжных систем, сервер и доступ к ИИ оплачиваются отдельно.",
+"Нужны права администратора на вашем сервере. Хостинг бота оплачивается отдельно.",
+SITE_C,SITE_C,
+"Работает, пока доступен источник данных. Если он изменится, доработка оплачивается отдельно.",
+"Нужен доступ к коду. Точная цена называется после его просмотра."];
+let kind=BOT;
+const options=()=>[...EXTRA[kind],...COMMON];
+const picked=()=>[...document.querySelectorAll("#opts input:checked")].map(i=>options()[i.value]);
+function calc(){
+  const list=picked();
+  let once=SERVICES[kind][2],month=0,rush=0;
+  list.forEach(([,p,type])=>{if(type==="month")month+=p;else if(type==="rush")rush=p;else once+=p});
+  once+=Math.floor(once*rush/100);
+  $("total").textContent="Примерно от $"+once;
+  $("month").textContent=month?"Плюс поддержка: $"+month+" в месяц":"";
+  $("msg").textContent="";
+}
+function pick(i){
+  kind=i;
+  [...$("kinds").children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+  $("cond").textContent="Условия: "+COND[i];
+  $("opts").innerHTML=options().map(([n,p,type],j)=>`<label class="s"><input type="checkbox" value="${j}"><div>${n}</div><b>+${type==="rush"?p+"%":"$"+p+(type==="month"?"/мес":"")}</b></label>`).join("");
+  calc();
+}
+SERVICES.forEach(([n,d,p],i)=>{
+  const chip=document.createElement("button");chip.className="btn alt";chip.textContent=n;chip.onclick=()=>pick(i);$("kinds").append(chip);
+  const card=document.createElement("button");card.className="card";card.innerHTML=`<span>${n}</span><strong>от $${p}</strong><small>${d}</small>`;
+  card.onclick=()=>{pick(i);$("calc").scrollIntoView()};$("list").append(card);
 });
+$("opts").onchange=calc;
+pick(BOT);
+$("send").onclick=()=>{
+  const text=["Здравствуйте! Хочу заказать: "+SERVICES[kind][0],...picked().map(o=>"• "+o[0]),$("total").textContent,$("month").textContent,$("task").value.trim()].filter(Boolean).join("\n");
+  const t=CONTACTS.telegram;
+  if(t){window.open(`https://t.me/${t}?text=${encodeURIComponent(text)}`,"_blank","noopener");return}
+  const fail=()=>$("msg").textContent="Скопируйте заявку и отправьте мне:\n"+text;
+  navigator.clipboard?navigator.clipboard.writeText(text).then(()=>$("msg").textContent="Заявка скопирована, отправьте её мне.",fail):fail();
+};
 const {telegram:tg,email:em,discord:ds}=CONTACTS;
 const add=(text,href)=>{const e=document.createElement(href?"a":"span");e.className="btn alt";e.textContent=text;if(href){e.href=href;e.target="_blank";e.rel="noopener"}$("links").append(e)};
 add(tg?"Telegram: @"+tg:"Telegram: будет добавлен",tg&&"https://t.me/"+tg);
@@ -173,7 +241,7 @@ add(ds?"Discord: "+ds:"Discord: будет добавлен");
 // ЗАПОЛНИТЕ СВОИМИ ДАННЫМИ: каждая запись в кавычках, через запятую
 const CONTENT={
   experience:["3 года стажа и работы.","Python: Senior","HTML: Senior","CSS: Junior"],
-  works:["Продажа звезд. создан бот для покупки звезд, https://t.me/lsstarzbot"],       // "Название проекта: что сделано, ссылка"
+  works:[Продажа звезд. создан бот для покупки звезд, https://t.me/lsstarzbot],       // "Название проекта: что сделано, ссылка"
   reviews:["Arthur King\n+rep @nedodelov #бот\nВсе отлично\n23 июля"]
 };
 const EMPTY={experience:"Раздел заполняется.",works:"Примеры работ скоро появятся.",reviews:"Отзывов пока нет."};
