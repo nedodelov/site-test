@@ -103,7 +103,7 @@ h2{font-size:1.25rem}
 <main class="w">
 <div data-page="home">
 <section>
-<h1>nedodelov</h1>
+<h1>Ваш кодер</h1>
 <p class="sub">Пишу ботов, сайты и скрипты на заказ.</p>
 </section>
 <section>
@@ -173,7 +173,7 @@ add(ds?"Discord: "+ds:"Discord: будет добавлен");
 // ЗАПОЛНИТЕ СВОИМИ ДАННЫМИ: каждая запись в кавычках, через запятую
 const CONTENT={
   experience:["3 года стажа и работы.","Python: Senior","HTML: Senior","CSS: Junior"],
-  works:[@lsstarzbot],       // "Название проекта: что сделано, ссылка"
+  works:["Продажа звезд. создан бот для покупки звезд, https://t.me/lsstarzbot"],       // "Название проекта: что сделано, ссылка"
   reviews:["Arthur King\n+rep @nedodelov #бот\nВсе отлично\n23 июля"]
 };
 const EMPTY={experience:"Раздел заполняется.",works:"Примеры работ скоро появятся.",reviews:"Отзывов пока нет."};
