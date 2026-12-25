@@ -112,7 +112,7 @@ button.card{font:inherit;cursor:pointer;text-align:left}
 <main class="w">
 <div data-page="home">
 <section>
-<h1>Ваш кодер</h1>
+<h1>nedodelov</h1>
 <p class="sub">Пишу ботов, сайты и скрипты на заказ.</p>
 </section>
 <section>
